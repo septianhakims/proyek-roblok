@@ -7,7 +7,9 @@ koneksi = sqlite3.connect("roblox.db")
 df.to_sql("daftar_game", koneksi, if_exists="replace", index=False)
 
 query = """
-SELECT brainrot, COUNT(*) AS jumlah_game, AVG(pemain) AS rata_rata_pemain
+SELECT brainrot, COUNT(*) AS jumlah_game,
+    AVG(pemain) AS rata_rata_pemain,
+    MAX(pemain) AS pemain_terbanyak
 FROM daftar_game
 GROUP BY brainrot"""
 

@@ -15,7 +15,7 @@ SELECT
 FROM daftar_game
 WHERE brainrot = 0
 GROUP BY kategori
-ORDER BY pemain DESC
+ORDER BY total_pemain DESC
 """
 
 print(pd.read_sql(query, koneksi))
