@@ -1,0 +1,4 @@
+relationship ccbfb0ef-625d-5054-b9bd-80d16abf3d47
+	fromColumn: detail_game.place_id
+	toColumn: daftar_game.place_id
+

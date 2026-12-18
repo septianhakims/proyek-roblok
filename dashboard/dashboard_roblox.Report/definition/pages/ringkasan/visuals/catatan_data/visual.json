@@ -1,0 +1,36 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "catatan_data",
+  "position": {
+    "x": 24,
+    "y": 676,
+    "z": 11000,
+    "height": 40,
+    "width": 1232,
+    "tabOrder": 11000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Catatan data: jumlah pemain adalah kondisi saat data diambil (16 Desember 2026), bukan rata-rata harian. Daftar game berasal dari Rolimons, bukan seluruh game Roblox. Roblox menyembunyikan detail 39 dari 500 game teratas, sehingga grafik genre dan like memakai 461 game.",
+                    "textStyle": {
+                      "fontSize": "9pt"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

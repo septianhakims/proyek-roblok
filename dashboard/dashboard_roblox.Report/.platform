@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "dashboard_roblox"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "a8f9ae78-b629-42ab-92a1-4c321cb3e6ac"
+  }
+}

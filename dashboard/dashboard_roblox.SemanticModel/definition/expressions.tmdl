@@ -1,0 +1,5 @@
+expression FolderData = "D:\Septian Hakim\proyek-roblox\data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 1a7aed1d-fe2d-5216-9988-19478ca03073
+
+	annotation PBI_ResultType = Text
+

@@ -1,0 +1,110 @@
+table daftar_game
+	lineageTag: cbd08dca-0112-5510-bf68-90f0761c5092
+
+	measure 'Total pemain' = SUM(daftar_game[pemain])
+		formatString: #,0
+		lineageTag: d9a8b493-1b1f-5ace-85ca-23ec49d58d47
+
+	measure 'Pemain 10 game brainrot teratas' = CALCULATE(SUM(daftar_game[pemain]), daftar_game[top10_brainrot] = 1)
+		formatString: #,0
+		lineageTag: d58ba60d-ace9-5cc0-b6d9-cd5e4e19d9ec
+
+	measure 'Median pemain game brainrot' = CALCULATE(MEDIAN(daftar_game[pemain]), daftar_game[brainrot] = 1)
+		formatString: #,0
+		lineageTag: 05ed6305-b39a-5db5-8a1f-d5f1a1bca59c
+
+	measure 'Median pemain game lain' = CALCULATE(MEDIAN(daftar_game[pemain]), daftar_game[brainrot] = 0)
+		formatString: #,0
+		lineageTag: 303f9816-55c7-518d-8a95-d42a36c3ad08
+
+	measure 'Persen pemain brainrot di Steal a Brainrot' = DIVIDE(CALCULATE(MAX(daftar_game[pemain]), daftar_game[brainrot] = 1), CALCULATE(SUM(daftar_game[pemain]), daftar_game[brainrot] = 1))
+		formatString: 0.0%
+		lineageTag: 9cda9a5e-5af9-55fd-8174-79ae0378d405
+
+	measure 'Persen pemain game lain di game paling ramai' = DIVIDE(CALCULATE(MAX(daftar_game[pemain]), daftar_game[brainrot] = 0), CALCULATE(SUM(daftar_game[pemain]), daftar_game[brainrot] = 0))
+		formatString: 0.0%
+		lineageTag: d7ab3c18-75cf-56cc-8503-8a4fd3a0abd6
+
+	column place_id
+		dataType: int64
+		formatString: 0
+		lineageTag: d6f18715-191b-5a8d-8493-c83ac80ad987
+		summarizeBy: none
+		sourceColumn: place_id
+
+	column nama
+		dataType: string
+		lineageTag: 65788ce5-4bd2-59aa-8da6-a6e8287a901a
+		summarizeBy: none
+		sourceColumn: nama
+
+	column pemain
+		dataType: int64
+		formatString: #,0
+		lineageTag: 5f52b926-3b8b-508b-b0df-c9409b6618a3
+		summarizeBy: sum
+		sourceColumn: pemain
+
+	column brainrot
+		dataType: int64
+		formatString: 0
+		lineageTag: f24ea421-df2d-592a-8b0d-b26ceb867074
+		summarizeBy: none
+		sourceColumn: brainrot
+
+	column waktu_ambil
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: bc30789d-bca0-5739-9686-1fe701b49728
+		summarizeBy: none
+		sourceColumn: waktu_ambil
+
+	column jenis
+		dataType: string
+		lineageTag: 95635cbd-bb2a-5d37-ba36-c2567b4c87d5
+		summarizeBy: none
+		sourceColumn: jenis
+
+	column kelompok_pemain
+		dataType: string
+		lineageTag: 94d8a21a-0736-517d-9c0c-30873875dbd0
+		summarizeBy: none
+		sourceColumn: kelompok_pemain
+		sortByColumn: urutan_kelompok
+
+	column urutan_kelompok
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5d3fe621-da5c-5cdc-9c7b-c1d3e49c176f
+		summarizeBy: none
+		sourceColumn: urutan_kelompok
+
+	column top10_brainrot
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 263871ad-2803-5ce8-a278-cd8a04fa9d65
+		summarizeBy: none
+		sourceColumn: top10_brainrot
+
+	partition daftar_game = m
+		mode: import
+		source =
+				let
+				    Sumber = Csv.Document(File.Contents(FolderData & "daftar_game.csv"), [Delimiter = ",", Columns = 5, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Judul = Table.PromoteHeaders(Sumber, [PromoteAllScalars = true]),
+				    NamaKolom = Table.TransformColumnNames(Judul, each Text.Replace(_, Character.FromNumber(65279), "")),
+				    Tipe = Table.TransformColumnTypes(NamaKolom, {{"place_id", Int64.Type}, {"nama", type text}, {"pemain", Int64.Type}, {"brainrot", Int64.Type}, {"waktu_ambil", type datetime}}, "en-US"),
+				    Jenis = Table.AddColumn(Tipe, "jenis", each if [brainrot] = 1 then "Brainrot" else "Game lain", type text),
+				    Kelompok = Table.AddColumn(Jenis, "kelompok_pemain", each if [pemain] >= 50000 then "50.000 ke atas" else if [pemain] >= 10000 then "10.000 - 49.999" else if [pemain] >= 5000 then "5.000 - 9.999" else "Di bawah 5.000", type text),
+				    Urutan = Table.AddColumn(Kelompok, "urutan_kelompok", each if [pemain] >= 50000 then 1 else if [pemain] >= 10000 then 2 else if [pemain] >= 5000 then 3 else 4, Int64.Type),
+				    Top10 = List.FirstN(Table.Sort(Table.SelectRows(Urutan, each [brainrot] = 1), {{"pemain", Order.Descending}})[place_id], 10),
+				    Tanda = Table.AddColumn(Urutan, "top10_brainrot", each if List.Contains(Top10, [place_id]) then 1 else 0, Int64.Type)
+				in
+				    Tanda
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,118 @@
+table detail_game
+	lineageTag: 0de3d917-f2b9-5852-b35b-0a6d1769a308
+
+	measure 'Pemain 500 teratas' = SUMX(FILTER(detail_game, detail_game[top_500] = 1), RELATED(daftar_game[pemain]))
+		formatString: #,0
+		lineageTag: 44c9dc29-5e9f-5ca4-95be-b5055e1b9bca
+
+	measure 'Rata-rata like 500 teratas' = CALCULATE(AVERAGE(detail_game[persen_like]), detail_game[top_500] = 1)
+		formatString: 0.0%
+		lineageTag: a8e64eb4-37ec-5bab-a9c1-52996cab055a
+
+	column place_id
+		dataType: int64
+		formatString: 0
+		lineageTag: aca32b45-8c5d-570b-bd5c-45def6f089ab
+		summarizeBy: none
+		sourceColumn: place_id
+
+	column universe_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 0ff78080-e807-5542-badc-c09129530192
+		summarizeBy: none
+		sourceColumn: universe_id
+
+	column top_500
+		dataType: int64
+		formatString: 0
+		lineageTag: a92de714-6df1-54f4-8190-908fb18d81ef
+		summarizeBy: none
+		sourceColumn: top_500
+
+	column genre
+		dataType: string
+		lineageTag: e98d75ee-27c2-55af-aaf3-887f2b64d0e4
+		summarizeBy: none
+		sourceColumn: genre
+
+	column subgenre
+		dataType: string
+		lineageTag: f84e0327-b9ee-550c-9a45-b16dbc0a44c3
+		summarizeBy: none
+		sourceColumn: subgenre
+
+	column dimainin
+		dataType: int64
+		formatString: #,0
+		lineageTag: c9437cf0-a88c-58a2-a7bc-90b985dc39a7
+		summarizeBy: sum
+		sourceColumn: dimainin
+
+	column favorit
+		dataType: int64
+		formatString: #,0
+		lineageTag: e187d67d-ac7e-5a5d-9fee-d47c1125cf68
+		summarizeBy: sum
+		sourceColumn: favorit
+
+	column maks_pemain
+		dataType: int64
+		formatString: 0
+		lineageTag: 2adfd466-80cc-5c92-95f0-f940aebd25b5
+		summarizeBy: none
+		sourceColumn: maks_pemain
+
+	column dibuat
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: cc63d233-126a-5d3d-9799-52c007c8f2b1
+		summarizeBy: none
+		sourceColumn: dibuat
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column suka
+		dataType: int64
+		formatString: #,0
+		lineageTag: b33717f6-4f58-511e-a63c-05cc55875c77
+		summarizeBy: sum
+		sourceColumn: suka
+
+	column nggak_suka
+		dataType: int64
+		formatString: #,0
+		lineageTag: e606e729-b432-5eda-ac7a-9a6b059958bc
+		summarizeBy: sum
+		sourceColumn: nggak_suka
+
+	column waktu_ambil
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 6e616935-d604-5875-9d4b-95f6edd6f304
+		summarizeBy: none
+		sourceColumn: waktu_ambil
+
+	column persen_like
+		dataType: double
+		formatString: 0.0%
+		lineageTag: b4728bd3-9570-55a5-8b49-ebb120436b3c
+		summarizeBy: none
+		sourceColumn: persen_like
+
+	partition detail_game = m
+		mode: import
+		source =
+				let
+				    Sumber = Csv.Document(File.Contents(FolderData & "detail_game.csv"), [Delimiter = ",", Columns = 12, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Judul = Table.PromoteHeaders(Sumber, [PromoteAllScalars = true]),
+				    NamaKolom = Table.TransformColumnNames(Judul, each Text.Replace(_, Character.FromNumber(65279), "")),
+				    Tipe = Table.TransformColumnTypes(NamaKolom, {{"place_id", Int64.Type}, {"universe_id", Int64.Type}, {"top_500", Int64.Type}, {"genre", type text}, {"subgenre", type text}, {"dimainin", Int64.Type}, {"favorit", Int64.Type}, {"maks_pemain", Int64.Type}, {"dibuat", type date}, {"suka", Int64.Type}, {"nggak_suka", Int64.Type}, {"waktu_ambil", type datetime}}, "en-US"),
+				    PersenLike = Table.AddColumn(Tipe, "persen_like", each [suka] / ([suka] + [nggak_suka]), type number)
+				in
+				    PersenLike
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
